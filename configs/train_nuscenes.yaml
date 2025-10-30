@@ -1,0 +1,64 @@
+# Training configuration for NuScenes fine-tuning
+defaults:
+  - train_params/default
+  - model/mapanything_base
+  - loss/factored_geometry_scale
+  - dataset: nuscenes_wai
+  - distributed/default
+  - machine/default
+  - _self_
+
+# Experiment name
+experiment_name: nuscenes_finetune
+
+# Model checkpoint to fine-tune from
+checkpoint_path: null # Set to pre-trained model path or use HuggingFace model
+
+# Training parameters
+train_params:
+  num_epochs: 50
+  batch_size: 2 # Adjust based on GPU memory (6 views * resolution)
+  learning_rate: 1e-5 # Lower LR for fine-tuning
+  warmup_steps: 500
+  gradient_clip: 1.0
+  save_every: 5
+  eval_every: 5
+  log_every: 100
+
+# Multi-view settings
+model:
+  max_views: 6
+  min_views: 2
+
+# Loss weights
+loss:
+  depth_weight: 1.0
+  pose_weight: 0.1
+  scale_weight: 1.0
+  confidence_weight: 0.1
+
+# Data loader
+dataloader:
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+
+# Optimizer
+optimizer:
+  type: AdamW
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+
+# Scheduler
+scheduler:
+  type: cosine
+  min_lr: 1e-7
+
+# Mixed precision
+use_amp: true
+amp_dtype: bf16
+
+# Distributed training
+distributed:
+  backend: nccl
+  find_unused_parameters: false

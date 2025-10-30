@@ -1,0 +1,50 @@
+defaults:
+  - default
+
+# Number of views
+num_views: 6
+
+train:
+  # Fix the number of views for fine-tuning stability
+  variable_num_views: false
+val:
+  variable_num_views: false
+test:
+  variable_num_views: false
+
+# Resolution (16:9 @ width 518)
+resolution_train: ${dataset.resolution_options.518_1_77_ar}
+resolution_val: ${dataset.resolution_options.518_1_77_ar}
+
+# NuScenes-specific knobs (overridable from CLI)
+nu_root: ${root_data_dir}/nuscenes
+version: v1.0-trainval
+use_lidar_depth: true
+use_dense_depth_from_model: true
+dense_depth_cache_dir: "/fs/scratch/PAS2099/jasonzhang/data/depth_cache"
+
+# Training set (string evaluable by our dataset loader)
+train_dataset: "NuScenesWAI(
+  num_views=${dataset.num_views},
+  ROOT='${dataset.nu_root}',
+  split='train',
+  version='${dataset.version}',
+  use_lidar_depth=${dataset.use_lidar_depth},
+  use_dense_depth_from_model=${dataset.use_dense_depth_from_model},
+  dense_depth_cache_dir='${dataset.dense_depth_cache_dir}',
+  resolution=${dataset.resolution_train},
+  transform='imgnorm',
+  data_norm_type='${model.data_norm_type}')"
+
+# Validation set
+test_dataset: "NuScenesWAI(
+  num_views=${dataset.num_views},
+  ROOT='${dataset.nu_root}',
+  split='val',
+  version='${dataset.version}',
+  use_lidar_depth=${dataset.use_lidar_depth},
+  use_dense_depth_from_model=${dataset.use_dense_depth_from_model},
+  dense_depth_cache_dir='${dataset.dense_depth_cache_dir}',
+  resolution=${dataset.resolution_val},
+  transform='imgnorm',
+  data_norm_type='${model.data_norm_type}')"

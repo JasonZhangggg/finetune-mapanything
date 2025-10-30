@@ -75,7 +75,8 @@ def get_loss_terms_and_details(
                     values_after_masking = values[i][mask]
 
                 if values_after_masking.numel() > 0:
-                    view_loss_detail = float(values_after_masking.mean())
+                    # Detach before converting to float to avoid autograd warnings in logs
+                    view_loss_detail = float(values_after_masking.mean().detach())
                     if view_loss_detail > 0:
                         details[f"{self_name}_{loss_type}_view{i + 1}"] = (
                             view_loss_detail

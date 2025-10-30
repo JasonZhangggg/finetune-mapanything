@@ -93,6 +93,7 @@ def loss_of_one_batch_multi_view(
         for name in view.keys():
             if name in ignore_keys:
                 continue
+            print("Name: ", name)
             view[name] = view[name].to(device, non_blocking=True)
 
     # Determine the mixed precision floating point type
